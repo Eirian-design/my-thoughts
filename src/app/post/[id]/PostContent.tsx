@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import WalineComments from "./Waline";
 
 type Post = {
@@ -19,14 +20,38 @@ function ShareButtons({
   title: string;
   url: string;
 }) {
+  const [showWeChat, setShowWeChat] = useState(false);
+  const [copied, setCopied] = useState(false);
+
   const handleShare = () => {
     if (navigator.share) {
       navigator
         .share({ title, text: `分享: ${title}`, url })
         .catch(() => {});
     } else {
-      navigator.clipboard.writeText(url);
-      alert("链接已复制");
+      void copyLink();
+    }
+  };
+
+  const copyLink = async () => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+      } else {
+        const input = document.createElement("textarea");
+        input.value = url;
+        input.style.position = "fixed";
+        input.style.opacity = "0";
+        document.body.appendChild(input);
+        input.select();
+        const copied = document.execCommand("copy");
+        input.remove();
+        if (!copied) throw new Error("Copy failed");
+      }
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2500);
+    } catch {
+      window.prompt("复制文章链接：", url);
     }
   };
 
@@ -49,7 +74,7 @@ function ShareButtons({
       <div className="flex items-center justify-center gap-4 flex-wrap">
         <span style={{ color: "#666" }}>分享:</span>
         <button
-          onClick={handleShare}
+          onClick={() => setShowWeChat(true)}
           style={{
             padding: "8px 16px",
             background: "#07c160",
@@ -57,7 +82,19 @@ function ShareButtons({
             border: "none",
           }}
         >
-          微信/分享
+          微信转发
+        </button>
+        <button
+          onClick={copyLink}
+          style={{ padding: "8px 16px", background: "#333", color: "#fff", border: "none" }}
+        >
+          {copied ? "链接已复制" : "复制链接"}
+        </button>
+        <button
+          onClick={handleShare}
+          style={{ padding: "8px 16px", background: "#444", color: "#fff", border: "none" }}
+        >
+          分享 / 复制
         </button>
         <button
           onClick={shareWeibo}
@@ -82,6 +119,42 @@ function ShareButtons({
           X/Twitter
         </button>
       </div>
+      {showWeChat && (
+        <div
+          role="presentation"
+          onClick={() => setShowWeChat(false)}
+          style={{ position: "fixed", inset: 0, zIndex: 50, display: "grid", placeItems: "center", padding: 24, background: "rgba(0,0,0,.72)" }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="wechat-share-title"
+            onClick={(event) => event.stopPropagation()}
+            style={{ width: "min(100%, 360px)", padding: 24, borderRadius: 12, background: "#fff", color: "#222", textAlign: "center" }}
+          >
+            <button
+              onClick={() => setShowWeChat(false)}
+              aria-label="关闭"
+              style={{ float: "right", border: 0, background: "transparent", fontSize: 22, color: "#666" }}
+            >×</button>
+            <h2 id="wechat-share-title" style={{ margin: "8px 0 12px", fontSize: 20 }}>微信转发文章</h2>
+            <p style={{ margin: "0 0 16px", color: "#666", fontSize: 14 }}>用微信扫一扫打开文章，再通过微信右上角菜单转发。</p>
+            <img
+              src={`https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=8&data=${encodeURIComponent(url)}`}
+              alt="文章链接二维码"
+              width="240"
+              height="240"
+              style={{ display: "block", width: 240, height: 240, maxWidth: "100%", margin: "0 auto 16px" }}
+            />
+            <button
+              onClick={copyLink}
+              style={{ padding: "10px 18px", border: 0, borderRadius: 6, background: "#07c160", color: "#fff" }}
+            >
+              {copied ? "链接已复制" : "复制文章链接"}
+            </button>
+          </section>
+        </div>
+      )}
     </div>
   );
 }

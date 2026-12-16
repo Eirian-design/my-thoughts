@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.eirian.top"),
   title: "Eirian's Thoughts",
   description: "记录思考、灵感与学习",
 };
