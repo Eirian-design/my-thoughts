@@ -12,11 +12,13 @@ const POSTS_FILE = "src/data/posts.ts";
 // 工具栏按钮组件
 function ToolbarButton({
   active,
+  disabled,
   onClick,
   children,
   title,
 }: {
   active?: boolean;
+  disabled?: boolean;
   onClick: () => void;
   children: React.ReactNode;
   title: string;
@@ -24,6 +26,7 @@ function ToolbarButton({
   return (
     <button
       type="button"
+      disabled={disabled}
       onClick={onClick}
       title={title}
       className="w-8 h-8 flex items-center justify-center rounded hover:opacity-70 transition-opacity text-sm"
