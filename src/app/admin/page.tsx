@@ -200,8 +200,9 @@ export default function AdminPage() {
       );
       const data = await res.json();
       const content = decodeURIComponent(escape(atob(data.content)));
+      const escapedPostId = postId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       const postMatches = content.match(
-        /\{[\s\S]*?id:\s*"` + postId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + `"[\s\S]*?\n  \},/g
+        new RegExp(`\\{[\\s\\S]*?id:\\s*"${escapedPostId}"[\\s\\S]*?\\n  \\},`, "g")
       );
       if (!postMatches || postMatches.length === 0) {
         alert("找不到文章内容");
